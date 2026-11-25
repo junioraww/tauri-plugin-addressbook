@@ -1,0 +1,9 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = "Default permissions for reading device address book contacts."
+permissions = [
+  "allow-check-permission",
+  "allow-request-permission",
+  "allow-read-contacts",
+]

@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-read-contacts"
+description = "Enables the read_contacts command without any pre-configured scope."
+commands.allow = ["read_contacts"]
+
+[[permission]]
+identifier = "deny-read-contacts"
+description = "Denies the read_contacts command without any pre-configured scope."
+commands.deny = ["read_contacts"]
