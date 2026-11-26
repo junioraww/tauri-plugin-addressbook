@@ -6,17 +6,28 @@ import UIKit
 class AddressBookPlugin: Plugin {
   private let store = CNContactStore()
 
+  private func isAuthorized(_ status: CNAuthorizationStatus) -> Bool {
+    if status == .authorized {
+      return true
+    }
+    if #available(iOS 18.0, *), status == .limited {
+      return true
+    }
+    return false
+  }
+
   @objc public func checkPermission(_ invoke: Invoke) {
     let status = CNContactStore.authorizationStatus(for: .contacts)
     let (state, canAskAgain): (String, Bool) = {
-      switch status {
-      case .authorized, .limited:
+      if isAuthorized(status) {
         return ("granted", true)
+      }
+      switch status {
       case .notDetermined:
         return ("prompt", true)
       case .denied, .restricted:
         return ("denied", false)
-      @unknown default:
+      default:
         return ("denied", false)
       }
     }()
@@ -28,7 +39,7 @@ class AddressBookPlugin: Plugin {
 
   @objc public func requestPermission(_ invoke: Invoke) {
     let status = CNContactStore.authorizationStatus(for: .contacts)
-    if status == .authorized || status == .limited {
+    if isAuthorized(status) {
       invoke.resolve(["state": "granted", "canAskAgain": true])
       return
     }
@@ -42,7 +53,7 @@ class AddressBookPlugin: Plugin {
 
   @objc public func readContacts(_ invoke: Invoke) {
     let status = CNContactStore.authorizationStatus(for: .contacts)
-    guard status == .authorized || status == .limited else {
+    guard isAuthorized(status) else {
       invoke.reject("Contacts permission not granted")
       return
     }
